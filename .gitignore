@@ -1,0 +1,16 @@
+# Arquivos gerados pela compilação
+build/
+*.bin
+*.elf
+*.hex
+*.map
+
+# Segredos locais (nunca versionar)
+secrets.h
+**/secrets.h
+.env
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
