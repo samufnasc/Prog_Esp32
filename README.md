@@ -11,6 +11,12 @@ Prog_Esp32/
 │   └── config.h                # Configurações do projeto (sem senhas reais)
 ├── Chat_AP_ESP32S3/
 │   └── Chat_AP_ESP32S3.ino     # Chat por rede Wi-Fi AP no ESP32-S3
+├── Projeto_ESP32_Cam_Florestal/
+│   ├── Central_AP_Portal/      # Portal para escolher a câmera
+│   ├── Camera_ESP32CAM/        # Etapa da câmera ESP32-CAM
+│   ├── Camera_TCameraS3/       # Etapa da LilyGO T-Camera S3
+│   ├── Repetidor/              # Plano dos repetidores de alcance
+│   └── docs/                   # Arquitetura, hardware e testes
 ├── templates/
 │   └── layout_esp32.html       # Layout base das páginas web (sem internet)
 └── docs/
