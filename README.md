@@ -7,8 +7,10 @@ Projetos e estudos de programação para ESP32 usando a Arduino IDE.
 ```text
 Prog_Esp32/
 ├── Prog_Esp32/
-│   ├── Prog_Esp32.ino   # Sketch principal
-│   └── config.h         # Configurações do projeto (sem senhas reais)
+│   ├── Prog_Esp32.ino          # Sketch inicial (LED + Serial)
+│   └── config.h                # Configurações do projeto (sem senhas reais)
+├── Chat_AP_ESP32S3/
+│   └── Chat_AP_ESP32S3.ino     # Chat por rede Wi-Fi AP no ESP32-S3
 └── docs/
     ├── pinagem.md       # Mapa de pinos e ligações
     └── testes.md        # Registro de testes
@@ -26,6 +28,23 @@ Prog_Esp32/
 O sketch inicial pisca o LED da placa sem usar `delay()`, usando `millis()`, e imprime mensagens no Monitor Serial. É a base para evoluir sem travar o loop principal.
 
 > Nem toda placa ESP32 tem LED no mesmo pino. Se o LED não piscar, ajuste `LED_PIN` em `Prog_Esp32/config.h` conforme a sua placa (muitas placas de desenvolvimento usam o GPIO 2).
+
+## Chat por rede AP (ESP32-S3)
+
+O sketch `Chat_AP_ESP32S3/Chat_AP_ESP32S3.ino` faz o ESP32-S3 criar a própria rede Wi-Fi e servir uma página de chat. Não precisa de internet nem de roteador.
+
+1. Na Arduino IDE, abra `Chat_AP_ESP32S3/Chat_AP_ESP32S3.ino`.
+2. Em **Ferramentas > Placa**, selecione **ESP32S3 Dev Module** (ou o modelo exato da sua placa, se existir).
+3. Selecione a porta da placa e clique em **Carregar**.
+4. No celular, conecte na rede **`ESP32-Chat`** com a senha **`12345678`**.
+5. Abra o navegador em **http://192.168.4.1** e envie uma mensagem.
+
+Observações:
+
+- O celular pode avisar que a rede está "sem internet". Isso é esperado: mantenha a conexão mesmo assim.
+- As mensagens ficam só na memória RAM do ESP32 (últimas 50) e somem ao reiniciar.
+- Se o Monitor Serial ficar vazio em placas ESP32-S3 com USB nativo, ative **Ferramentas > USB CDC On Boot > Enabled** e carregue de novo.
+- A senha `12345678` é só para teste local. Troque `AP_SENHA` no sketch se for usar fora da bancada.
 
 ## Segurança
 
