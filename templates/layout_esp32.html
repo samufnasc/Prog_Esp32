@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nome do Projeto</title>
+<!--
+  Layout base dos projetos (extraido do SENAI Cafe dos Professores).
+  Feito para paginas servidas pelo ESP32 em rede AP:
+  sem internet, sem fontes externas, sem bibliotecas.
+  Copie este arquivo, troque os textos e ligue os botoes/campos
+  nas rotas do seu sketch.
+-->
+<style>
+  :root {
+    --azul: #1A4B9F;
+    --marinho: #0E2D63;
+    --trace: #3D7BE0;
+    --laranja: #EF5E31;
+    --laranja-escuro: #D84E22;
+    --nevoa: #DCE6F7;
+    --fundo: #F4F7FB;
+    --texto: #0F172A;
+    --texto-suave: #475569;
+    --borda: #E2E8F0;
+    --fonte-titulo: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    --fonte-texto: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --fonte-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: var(--fonte-texto);
+    -webkit-font-smoothing: antialiased;
+  }
+  .largura { width: 100%; max-width: 1440px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  @media (min-width: 640px) { .largura { padding-left: 32px; padding-right: 32px; } }
+
+  /* Barra superior */
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--marinho); color: #fff;
+    border-bottom: 1px solid rgba(61, 123, 224, .35);
+  }
+  header .largura {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding-top: 12px; padding-bottom: 12px;
+  }
+  .marca {
+    font-family: var(--fonte-titulo); font-weight: 700; font-style: italic;
+    letter-spacing: .02em; font-size: 17px; color: #fff; text-decoration: none;
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) { .marca { font-size: 20px; } }
+  nav { display: none; gap: 24px; }
+  nav a { color: var(--nevoa); text-decoration: none; font-size: 14px; font-weight: 500; }
+  nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  @media (min-width: 768px) { nav { display: flex; } }
+
+  /* Botoes */
+  .botao {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border: 0; border-radius: 8px;
+    font: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: background-color .15s ease;
+  }
+  .botao-principal { background: var(--laranja); color: #fff; }
+  .botao-principal:hover { background: var(--laranja-escuro); }
+  .botao-claro {
+    background: rgba(255,255,255,.10); color: #fff;
+    border: 1px solid rgba(255,255,255,.35); font-weight: 600;
+  }
+  .botao-claro:hover { background: rgba(255,255,255,.20); }
+  .botao-secundario {
+    background: #fff; color: var(--azul);
+    border: 1px solid rgba(26,75,159,.45); font-weight: 600;
+  }
+  .botao-secundario:hover { background: #EFF6FF; }
+  .botao-pequeno { padding: 8px 14px; font-size: 13px; }
+
+  /* Faixa de destaque */
+  .destaque {
+    color: #fff;
+    background:
+      radial-gradient(rgba(220,230,247,.20) 1.4px, transparent 1.5px) 0 0 / 28px 28px,
+      linear-gradient(135deg, var(--azul) 0%, var(--azul) 55%, var(--marinho) 100%);
+  }
+  .destaque .largura {
+    display: grid; gap: 32px; align-items: center;
+    padding-top: 32px; padding-bottom: 32px;
+  }
+  @media (min-width: 1024px) {
+    .destaque .largura { grid-template-columns: 1.25fr auto; padding-top: 40px; padding-bottom: 40px; }
+  }
+  .risco { width: 80px; height: 6px; background: var(--laranja); margin-bottom: 16px; }
+  h1 {
+    margin: 0 0 14px;
+    font-family: var(--fonte-titulo); font-weight: 700; font-style: italic;
+    font-size: 30px; line-height: 1.05; letter-spacing: -.01em;
+  }
+  @media (min-width: 640px) { h1 { font-size: 36px; } }
+  @media (min-width: 1024px) { h1 { font-size: 44px; } }
+  .apoio { margin: 0 0 20px; max-width: 640px; color: var(--nevoa); font-size: 15px; line-height: 1.6; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Cartao de resumo sobre o destaque */
+  .resumo {
+    background: rgba(14,45,99,.88);
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 12px; padding: 20px;
+    box-shadow: 0 10px 24px rgba(2,6,23,.25);
+  }
+  .resumo-cabecalho {
+    display: flex; justify-content: space-between; gap: 24px;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+    padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .resumo-titulo { font-family: var(--fonte-titulo); font-weight: 700; font-style: italic; font-size: 14px; }
+  .resumo-data { font-family: var(--fonte-mono); font-size: 12px; color: var(--nevoa); }
+  .resumo-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 640px) { .resumo-grade { grid-template-columns: repeat(4, 1fr); } }
+  .resumo-item {
+    background: #fff; color: var(--texto); border-radius: 8px;
+    padding: 12px 16px; text-align: center;
+  }
+  .resumo-item strong { display: block; font-size: 18px; font-family: var(--fonte-mono); }
+  .resumo-item span { font-size: 12px; font-weight: 700; }
+
+  /* Conteudo */
+  main { flex: 1; width: 100%; }
+  main .largura { padding-top: 32px; padding-bottom: 32px; display: grid; gap: 24px; }
+  .cartao {
+    background: #fff; border: 1px solid var(--borda);
+    border-radius: 12px; padding: 20px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05);
+  }
+  .cartao h2 {
+    margin: 0 0 6px; font-size: 17px;
+    font-family: var(--fonte-titulo); font-weight: 700; font-style: italic;
+  }
+  .cartao p { margin: 0 0 14px; color: var(--texto-suave); font-size: 14px; line-height: 1.55; }
+
+  /* Formularios */
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; padding: 11px 12px; margin-bottom: 14px;
+    border: 1px solid #CBD5E1; border-radius: 8px;
+    font: inherit; font-size: 16px; color: var(--texto); background: #fff;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(26,75,159,.15);
+  }
+
+  /* Etiquetas de estado */
+  .etiqueta {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+  }
+  .etiqueta-ok { background: #DCFCE7; color: #166534; }
+  .etiqueta-atencao { background: #FEF3C7; color: #92400E; }
+  .etiqueta-erro { background: #FEE2E2; color: #991B1B; }
+  .etiqueta-info { background: #DBEAFE; color: var(--marinho); }
+
+  /* Tabelas */
+  .tabela-rolagem { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+  th {
+    background: #F8FAFC; color: #334155; font-size: 12px;
+    letter-spacing: .02em; padding: 12px 14px;
+    border-bottom: 1px solid var(--borda); white-space: nowrap;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--borda); }
+  tr:last-child td { border-bottom: 0; }
+  .numero { font-family: var(--fonte-mono); font-variant-numeric: tabular-nums; }
+
+  footer {
+    background: #fff; border-top: 1px solid var(--borda);
+    padding: 20px 0; text-align: center;
+    font-size: 12px; color: var(--texto-suave);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="largura">
+    <a class="marca" href="#">SENAI · Nome do Projeto</a>
+    <nav>
+      <a href="#conteudo">Painel</a>
+      <a href="#registros">Registros</a>
+    </nav>
+    <a class="botao botao-principal botao-pequeno" href="#conteudo">Ação Principal</a>
+  </div>
+</header>
+
+<section class="destaque">
+  <div class="largura">
+    <div>
+      <div class="risco"></div>
+      <h1>Título grande do projeto em duas linhas</h1>
+      <p class="apoio">Texto curto explicando para que serve esta página e quem deve usar. Sem enrolação: o que a pessoa faz aqui e o que acontece depois.</p>
+      <div class="acoes">
+        <a class="botao botao-principal" href="#conteudo">Ação Principal</a>
+        <a class="botao botao-claro" href="#registros">Ver Registros</a>
+      </div>
+    </div>
+
+    <div class="resumo">
+      <div class="resumo-cabecalho">
+        <span class="resumo-titulo">Resumo</span>
+        <span class="resumo-data" id="resumo-data">--</span>
+      </div>
+      <div class="resumo-grade">
+        <div class="resumo-item"><strong>0</strong><span>Item 1</span></div>
+        <div class="resumo-item"><strong>0</strong><span>Item 2</span></div>
+        <div class="resumo-item"><strong>0</strong><span>Item 3</span></div>
+        <div class="resumo-item"><strong>0</strong><span>Item 4</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main id="conteudo">
+  <div class="largura">
+
+    <section class="cartao">
+      <h2>Formulário de exemplo</h2>
+      <p>Troque estes campos pelos dados do seu projeto e ligue o envio numa rota do ESP32.</p>
+      <form id="formulario">
+        <label for="nome">Nome</label>
+        <input id="nome" maxlength="40" placeholder="Digite o nome" autocomplete="name">
+        <label for="opcao">Opção</label>
+        <select id="opcao">
+          <option>Opção 1</option>
+          <option>Opção 2</option>
+          <option>Opção 3</option>
+        </select>
+        <button class="botao botao-principal" type="submit">Enviar</button>
+        <span class="etiqueta etiqueta-info" id="estado">Pronto</span>
+      </form>
+    </section>
+
+    <section class="cartao" id="registros">
+      <h2>Registros</h2>
+      <p>Exemplo de tabela no mesmo padrão visual.</p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>Item</th><th>Quantidade</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Exemplo</td><td>Item 1</td><td class="numero">1</td>
+              <td><span class="etiqueta etiqueta-ok">Registrado</span></td>
+            </tr>
+            <tr>
+              <td>Exemplo 2</td><td>Item 2</td><td class="numero">0</td>
+              <td><span class="etiqueta etiqueta-atencao">Pendente</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="largura">Nome do Projeto · Página servida pelo ESP32, sem internet</div>
+</footer>
+
+<script>
+  document.getElementById('resumo-data').textContent =
+    new Date().toLocaleDateString('pt-BR');
+
+  document.getElementById('formulario').addEventListener('submit', function (evento) {
+    evento.preventDefault();
+    // TODO: enviar para uma rota do ESP32, por exemplo:
+    // fetch('/enviar', { method: 'POST', body: new URLSearchParams(...) });
+    document.getElementById('estado').textContent = 'Enviado (exemplo)';
+    document.getElementById('estado').className = 'etiqueta etiqueta-ok';
+  });
+</script>
+</body>
+</html>

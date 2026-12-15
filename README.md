@@ -11,7 +11,10 @@ Prog_Esp32/
 │   └── config.h                # Configurações do projeto (sem senhas reais)
 ├── Chat_AP_ESP32S3/
 │   └── Chat_AP_ESP32S3.ino     # Chat por rede Wi-Fi AP no ESP32-S3
+├── templates/
+│   └── layout_esp32.html       # Layout base das páginas web (sem internet)
 └── docs/
+    ├── layout-base.md   # Identidade visual dos projetos
     ├── pinagem.md       # Mapa de pinos e ligações
     └── testes.md        # Registro de testes
 ```
