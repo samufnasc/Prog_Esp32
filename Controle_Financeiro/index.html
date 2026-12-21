@@ -7,79 +7,229 @@
 <style>
   body{font-family:sans-serif;background:#F4F7FB;color:#0F172A;margin:0}
   header{background:#0E2D63;color:#fff;padding:20px;text-align:center}
-  main{max-width:640px;margin:auto;padding:20px}
+  main{max-width:720px;margin:auto;padding:20px}
   .cartao{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:20px;margin-bottom:16px}
-  .resumo{display:flex;gap:12px;text-align:center}
-  .resumo div{flex:1}
-  .valor{font-size:1.4em;font-weight:bold}
+  .resumo{display:flex;gap:12px;text-align:center}.resumo div{flex:1}
+  .valor{font-size:1.3em;font-weight:bold}
   .receita{color:#15803D}.despesa{color:#DC2626}
   label{display:block;margin-top:12px;font-size:.9em;color:#475569}
   input,select{width:100%;padding:12px;border:1px solid #E2E8F0;border-radius:10px;box-sizing:border-box}
   button{background:#EF5E31;color:#fff;border:0;padding:14px;border-radius:12px;width:100%;font-weight:bold;margin-top:16px;cursor:pointer}
-  li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #E2E8F0}
-  .excluir{background:none;color:#DC2626;width:auto;margin:0;padding:0 0 0 12px}
+  button.secundario{background:#1A4B9F}
+  li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #E2E8F0}
+  .mini{background:none;color:#DC2626;width:auto;margin:0;padding:0 0 0 12px}
+  .barra{background:#E2E8F0;border-radius:8px;height:16px;overflow:hidden;margin-top:6px}
+  .barra div{background:#EF5E31;height:100%}
+  .oculto{display:none}
 </style>
 </head>
 <body>
 <header><h1>Controle Financeiro</h1></header>
 <main>
-  <div class="cartao resumo">
-    <div>Receitas<div class="valor receita" id="totalReceitas">R$ 0,00</div></div>
-    <div>Despesas<div class="valor despesa" id="totalDespesas">R$ 0,00</div></div>
-    <div>Saldo<div class="valor" id="saldo">R$ 0,00</div></div>
+  <div class="cartao" id="telaLogin">
+    <h2 id="tituloLogin">Entrar</h2>
+    <p id="textoLogin"></p>
+    <label>Usuario<input id="usuario" autocomplete="username"></label>
+    <label>Senha<input id="senha" type="password" autocomplete="current-password"></label>
+    <button onclick="entrar()">Entrar</button>
   </div>
-  <div class="cartao">
-    <h2>Novo lancamento</h2>
-    <label>Descricao<input id="descricao" placeholder="Ex.: salario, mercado, combustivel"></label>
-    <label>Valor (R$)<input id="valor" type="number" step="0.01" min="0" placeholder="0,00"></label>
-    <label>Tipo
-      <select id="tipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select>
-    </label>
-    <label>Categoria
-      <select id="categoria">
-        <option>Salario</option><option>Mercado</option><option>Transporte</option>
-        <option>Moradia</option><option>Saude</option><option>Lazer</option><option>Outros</option>
-      </select>
-    </label>
-    <label>Data<input id="data" type="date"></label>
-    <button onclick="adicionar()">Adicionar</button>
+
+  <div id="app" class="oculto">
+    <div class="cartao resumo">
+      <div>Entradas<div class="valor receita" id="totalEntradas">R$ 0,00</div></div>
+      <div>Saidas<div class="valor despesa" id="totalSaidas">R$ 0,00</div></div>
+      <div>Saldo<div class="valor" id="saldo">R$ 0,00</div></div>
+      <div>Dividas<div class="valor despesa" id="totalDividas">R$ 0,00</div></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Novo lancamento</h2>
+      <label>Descricao<input id="descricao" placeholder="Ex.: salario, mercado, combustivel"></label>
+      <label>Valor (R$)<input id="valor" type="number" step="0.01" min="0"></label>
+      <label>Tipo<select id="tipo"><option value="receita">Entrada</option><option value="despesa">Saida</option></select></label>
+      <label>Categoria<select id="categoria"></select></label>
+      <label>Nova categoria<input id="novaCategoria" placeholder="Digite e toque em adicionar categoria"></label>
+      <button class="secundario" onclick="adicionarCategoria()">Adicionar categoria</button>
+      <label>Data<input id="data" type="date"></label>
+      <button onclick="adicionar()">Adicionar lancamento</button>
+    </div>
+
+    <div class="cartao"><h2>Grafico: saidas por categoria</h2><canvas id="grafico" width="640" height="280" style="width:100%"></canvas></div>
+
+    <div class="cartao">
+      <h2>Dividas</h2>
+      <label>Descricao<input id="dividaDescricao" placeholder="Ex.: cartao, emprestimo"></label>
+      <label>Valor (R$)<input id="dividaValor" type="number" step="0.01" min="0"></label>
+      <label>Vencimento<input id="dividaVencimento" type="date"></label>
+      <button onclick="adicionarDivida()">Adicionar divida</button>
+      <ul id="listaDividas" style="list-style:none;padding:0"></ul>
+    </div>
+
+    <div class="cartao">
+      <h2>Metas</h2>
+      <label>Objetivo<input id="metaDescricao" placeholder="Ex.: reserva de emergencia"></label>
+      <label>Valor da meta (R$)<input id="metaValor" type="number" step="0.01" min="0"></label>
+      <label>Ja guardado (R$)<input id="metaGuardado" type="number" step="0.01" min="0"></label>
+      <button onclick="adicionarMeta()">Adicionar meta</button>
+      <div id="listaMetas"></div>
+    </div>
+
+    <div class="cartao"><h2>Lancamentos</h2><ul id="lista" style="list-style:none;padding:0;margin:0"></ul></div>
+    <button class="secundario" onclick="sair()">Sair</button>
   </div>
-  <div class="cartao"><h2>Lancamentos</h2><ul id="lista" style="list-style:none;padding:0;margin:0"></ul></div>
 </main>
 <script>
-let lancamentos = JSON.parse(localStorage.getItem('controleFinanceiro') || '[]');
 const fmt = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-function salvar(){ localStorage.setItem('controleFinanceiro', JSON.stringify(lancamentos)); }
+let dados = JSON.parse(localStorage.getItem('controleFinanceiroV2') || 'null') || {
+  lancamentos: JSON.parse(localStorage.getItem('controleFinanceiro') || '[]'),
+  dividas: [], metas: [],
+  categorias: ['Salario','Mercado','Transporte','Moradia','Saude','Lazer','Outros']
+};
+function salvar(){ localStorage.setItem('controleFinanceiroV2', JSON.stringify(dados)); }
+
+// --- Login local (primeiro acesso cria usuario e senha) ---
+async function hash(texto){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function prepararLogin(){
+  const existe = localStorage.getItem('controleFinanceiroLogin');
+  document.getElementById('tituloLogin').textContent = existe ? 'Entrar' : 'Criar acesso';
+  document.getElementById('textoLogin').textContent = existe
+    ? 'Digite seu usuario e senha.'
+    : 'Primeiro acesso: escolha um usuario e uma senha para proteger o sistema neste navegador.';
+  if(sessionStorage.getItem('controleFinanceiroSessao') === 'ok') mostrarApp();
+}
+async function entrar(){
+  const usuario = document.getElementById('usuario').value.trim();
+  const senha = document.getElementById('senha').value;
+  if(!usuario || !senha){ alert('Preencha usuario e senha.'); return; }
+  const registro = localStorage.getItem('controleFinanceiroLogin');
+  const resumo = await hash(usuario + ':' + senha);
+  if(!registro){
+    localStorage.setItem('controleFinanceiroLogin', JSON.stringify({usuario, resumo}));
+  } else {
+    const salvo = JSON.parse(registro);
+    if(salvo.usuario !== usuario || salvo.resumo !== resumo){ alert('Usuario ou senha incorretos.'); return; }
+  }
+  sessionStorage.setItem('controleFinanceiroSessao','ok');
+  mostrarApp();
+}
+function sair(){ sessionStorage.removeItem('controleFinanceiroSessao'); location.reload(); }
+function mostrarApp(){
+  document.getElementById('telaLogin').classList.add('oculto');
+  document.getElementById('app').classList.remove('oculto');
+  renderizar();
+}
+
+// --- Categorias ---
+function adicionarCategoria(){
+  const nome = document.getElementById('novaCategoria').value.trim();
+  if(!nome) return;
+  if(!dados.categorias.includes(nome)) dados.categorias.push(nome);
+  document.getElementById('novaCategoria').value='';
+  salvar(); renderizar();
+  document.getElementById('categoria').value = nome;
+}
+
+// --- Lancamentos ---
 function adicionar(){
   const descricao = document.getElementById('descricao').value.trim();
   const valor = parseFloat(document.getElementById('valor').value);
   if(!descricao || !(valor > 0)){ alert('Preencha descricao e valor.'); return; }
-  lancamentos.unshift({
-    descricao, valor,
+  dados.lancamentos.unshift({descricao, valor,
     tipo: document.getElementById('tipo').value,
     categoria: document.getElementById('categoria').value,
-    data: document.getElementById('data').value || new Date().toISOString().slice(0,10)
-  });
+    data: document.getElementById('data').value || new Date().toISOString().slice(0,10)});
   salvar(); renderizar();
   document.getElementById('descricao').value=''; document.getElementById('valor').value='';
 }
-function excluir(i){ lancamentos.splice(i,1); salvar(); renderizar(); }
+function excluir(i){ dados.lancamentos.splice(i,1); salvar(); renderizar(); }
+
+// --- Dividas ---
+function adicionarDivida(){
+  const descricao = document.getElementById('dividaDescricao').value.trim();
+  const valor = parseFloat(document.getElementById('dividaValor').value);
+  if(!descricao || !(valor > 0)){ alert('Preencha descricao e valor da divida.'); return; }
+  dados.dividas.unshift({descricao, valor,
+    vencimento: document.getElementById('dividaVencimento').value, paga:false});
+  salvar(); renderizar();
+}
+function pagarDivida(i){ dados.dividas[i].paga = !dados.dividas[i].paga; salvar(); renderizar(); }
+
+// --- Metas ---
+function adicionarMeta(){
+  const descricao = document.getElementById('metaDescricao').value.trim();
+  const valor = parseFloat(document.getElementById('metaValor').value);
+  const guardado = parseFloat(document.getElementById('metaGuardado').value) || 0;
+  if(!descricao || !(valor > 0)){ alert('Preencha objetivo e valor da meta.'); return; }
+  dados.metas.unshift({descricao, valor, guardado});
+  salvar(); renderizar();
+}
+function guardarMeta(i){
+  const v = parseFloat(prompt('Quanto voce guardou para esta meta? (R$)'));
+  if(v > 0){ dados.metas[i].guardado += v; salvar(); renderizar(); }
+}
+
+// --- Grafico de barras (saidas por categoria) ---
+function desenharGrafico(porCategoria){
+  const c = document.getElementById('grafico'), ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const itens = Object.entries(porCategoria).sort((a,b)=>b[1]-a[1]);
+  if(!itens.length){ ctx.fillStyle='#475569'; ctx.font='18px sans-serif';
+    ctx.fillText('Sem saidas lancadas ainda.', 20, 40); return; }
+  const max = itens[0][1], largura = Math.min(90, (c.width-40)/itens.length - 14);
+  itens.forEach(([nome,total],i)=>{
+    const altura = (total/max) * 190, x = 30 + i*(largura+14), y = 230 - altura;
+    ctx.fillStyle = '#EF5E31'; ctx.fillRect(x, y, largura, altura);
+    ctx.fillStyle = '#0F172A'; ctx.font = '14px sans-serif';
+    ctx.fillText(nome.slice(0,10), x, 252);
+    ctx.fillText(fmt(total), x, y - 8);
+  });
+}
+
 function renderizar(){
-  let receitas=0, despesas=0;
+  const sel = document.getElementById('categoria');
+  sel.innerHTML = dados.categorias.map(c=>'<option>'+c+'</option>').join('');
+  let entradas=0, saidas=0; const porCategoria={};
   const lista=document.getElementById('lista'); lista.innerHTML='';
-  lancamentos.forEach((l,i)=>{
-    if(l.tipo==='receita') receitas+=l.valor; else despesas+=l.valor;
+  dados.lancamentos.forEach((l,i)=>{
+    if(l.tipo==='receita') entradas+=l.valor;
+    else { saidas+=l.valor; porCategoria[l.categoria]=(porCategoria[l.categoria]||0)+l.valor; }
     const li=document.createElement('li');
-    li.innerHTML = '<span>'+l.data+' - '+l.descricao+' ('+l.categoria+')</span>' +
+    li.innerHTML='<span>'+l.data+' - '+l.descricao+' ('+l.categoria+')</span>'+
       '<span class="'+l.tipo+'">'+(l.tipo==='receita'?'+':'-')+' '+fmt(l.valor)+
-      '<button class="excluir" onclick="excluir('+i+')">x</button></span>';
+      '<button class="mini" onclick="excluir('+i+')">x</button></span>';
     lista.appendChild(li);
   });
-  document.getElementById('totalReceitas').textContent=fmt(receitas);
-  document.getElementById('totalDespesas').textContent=fmt(despesas);
-  document.getElementById('saldo').textContent=fmt(receitas-despesas);
+  const dividasAbertas = dados.dividas.filter(d=>!d.paga).reduce((s,d)=>s+d.valor,0);
+  document.getElementById('totalEntradas').textContent=fmt(entradas);
+  document.getElementById('totalSaidas').textContent=fmt(saidas);
+  document.getElementById('saldo').textContent=fmt(entradas-saidas);
+  document.getElementById('totalDividas').textContent=fmt(dividasAbertas);
+  desenharGrafico(porCategoria);
+
+  const ld=document.getElementById('listaDividas'); ld.innerHTML='';
+  dados.dividas.forEach((d,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML='<span style="'+(d.paga?'text-decoration:line-through':'')+'">'+
+      d.descricao+(d.vencimento?' - vence '+d.vencimento:'')+'</span>'+
+      '<span>'+fmt(d.valor)+'<button class="mini" style="color:#1A4B9F" onclick="pagarDivida('+i+')">'+
+      (d.paga?'reabrir':'pagar')+'</button></span>';
+    ld.appendChild(li);
+  });
+
+  const lm=document.getElementById('listaMetas'); lm.innerHTML='';
+  dados.metas.forEach((m,i)=>{
+    const pct = Math.min(100, Math.round(m.guardado/m.valor*100));
+    const div=document.createElement('div');
+    div.innerHTML='<p><b>'+m.descricao+'</b>: '+fmt(m.guardado)+' de '+fmt(m.valor)+' ('+pct+'%) '+
+      '<button class="mini" style="color:#1A4B9F" onclick="guardarMeta('+i+')">+ guardar</button></p>'+
+      '<div class="barra"><div style="width:'+pct+'%"></div></div>';
+    lm.appendChild(div);
+  });
 }
-renderizar();
+prepararLogin();
 </script>
 </body>
 </html>
