@@ -14,7 +14,7 @@ No primeiro acesso, crie seu usuario e senha; nos proximos, entre com eles.
 - Saldo, total de entradas, saidas e dividas em aberto
 - Dividas com vencimento e marcacao de paga
 - Metas com barra de progresso e registro de valores guardados
-- Grafico de saidas por categoria
+- Dashboard estilo Power BI: rosca de saidas por categoria, barras de entradas x saidas por mes e linha de saldo acumulado, com filtros de mes, categoria e tipo
 - Dados salvos no proprio navegador (localStorage)
 
 ## Aviso de seguranca
