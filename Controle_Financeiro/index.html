@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- versao 2026-12-29 noite -->
 <title>Controle Financeiro — Essencial &amp; Avançado</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
@@ -175,6 +176,8 @@
     <label>Usuário<input id="usuario" autocomplete="username"></label>
     <label>Senha<input id="senha" type="password" autocomplete="current-password"></label>
     <button class="principal" onclick="entrar()">Entrar</button>
+      <p class="erro" id="erroLogin"></p>
+      <button class="mini" style="margin-top:10px" onclick="redefinirAcesso()">Esqueci a senha deste aparelho — redefinir acesso</button>
     <p class="dica">Login e dados ficam salvos neste navegador, sem servidor. Não use senha de banco aqui.</p>
   </section>
 
