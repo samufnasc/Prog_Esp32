@@ -972,8 +972,8 @@ function renderizar(){
 aplicarTema(localStorage.getItem('controleFinanceiroTema') || 'claro');
 ['usuario','senha'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if(e.key === 'Enter') entrar(); }));
 prepararLogin();
-var _btc=document.getElementById("botaoTelaCheia");if(_btc)_btc.onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen()}};
+function alternarTelaCheia(){var el=document.documentElement;if(document.fullscreenElement){document.exitFullscreen()}else if(el.requestFullscreen){el.requestFullscreen()}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen()}}
 </script>
-<button id="botaoTelaCheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+<button onclick="alternarTelaCheia()" id="botaoTelaCheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
 </body>
 </html>
