@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- versao 2026-12-29 noite -->
 <title>Controle Financeiro — Essencial &amp; Avançado</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">document.getElementById("botaoTelaCheia").onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen()}};
+</script>
 <style>
   :root{
     --azul:#0E2D63; --azul2:#1A4B9F; --laranja:#EF5E31; --laranja2:#F97316;
@@ -138,6 +139,7 @@
     .kpis{grid-template-columns:1fr}
     .filtros{grid-template-columns:1fr}
   }
+  #botaoTelaCheia{position:fixed;right:14px;bottom:14px;z-index:60;width:44px;height:44px;border:none;border-radius:50%;background:rgba(11,45,92,.82);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -689,7 +691,8 @@ function exportarPDF(){
     + '<h1>Controle Financeiro</h1><p>Relatório gerado em ' + new Date().toLocaleDateString('pt-BR') + '</p>'
     + '<div class="resumo"><span>Entradas: <b style="color:#15803D">'+fmt(entradas)+'</b></span><span>Saídas: <b style="color:#DC2626">'+fmt(saidas)+'</b></span><span>Saldo: <b>'+fmt(entradas-saidas)+'</b></span></div>'
     + '<table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Forma</th><th>Status</th><th style="text-align:right">Valor</th></tr>' + linhas + '</table>'
-    + '<script>window.onload=()=>window.print()<\/script></body></html>');
+    + '<script>window.onload=()=>window.print()<\/script><button id="botaoTelaCheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+</body></html>');
   w.document.close();
 }
 
