@@ -162,6 +162,7 @@
   <div class="menu-titulo">Avançado</div>
   <button class="menu-item" onclick="irAvancado('blocoFiltros')">Dashboard e filtros</button>
   <button class="menu-item" onclick="irAvancado('blocoAvancado')">Dívidas, metas e limites</button>
+  <button class="menu-item" onclick="fecharMenu();apagarTodos()">Apagar todos os dados</button>
   <button class="menu-item" onclick="fecharMenu();definirModo('avancado');exportarCSV()">Exportar CSV</button>
   <div class="menu-titulo">Aparência e modo</div>
   <button class="menu-item" onclick="alternarTema()">Alternar tema claro / escuro</button>
@@ -473,6 +474,13 @@ async function entrarLocal(){
     if(salvo.usuario !== usuario || salvo.resumo !== resumo){ alert('Usuário ou senha incorretos.'); return; }
   }
   sessionStorage.setItem('controleFinanceiroSessao','ok'); mostrarApp();
+}
+function apagarTodos(){
+  if(!confirm('Apagar TODOS os dados? Lançamentos, dívidas, metas e limites serão apagados no computador e no celular.')) return;
+  if(!confirm('Tem certeza? Essa ação não tem volta. Dica: exporte um JSON antes, se quiser guardar uma reserva.')) return;
+  dados = {lancamentos:[], dividas:[], metas:[], categorias:dados.categorias, limites:{}};
+  salvar(); renderizar();
+  alert('Tudo apagado. Sistema zerado nos dois aparelhos.');
 }
 async function sair(){
   sessionStorage.removeItem('controleFinanceiroSessao');
