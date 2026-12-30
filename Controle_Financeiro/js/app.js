@@ -442,7 +442,8 @@ function alternarCategoria(cat){
 // --- Gráficos ---
 let graficos = {};
 const CORES = ['#EF5E31','#1A4B9F','#15803D','#F59E0B','#7C3AED','#0891B2','#DC2626','#65A30D'];
-function desenhar(id, tipo, rotulos, conjuntos, aoClicar){
+const titulosGraficos={};
+function desenhar(id, tipo, rotulos, conjuntos, aoClicar, titulos){ if(titulos)titulosGraficos[id]=titulos; else delete titulosGraficos[id];
   if(typeof Chart === 'undefined') return;
   if(graficos[id]) graficos[id].destroy();
   const escuro = document.documentElement.dataset.tema === 'escuro';
@@ -453,14 +454,14 @@ function desenhar(id, tipo, rotulos, conjuntos, aoClicar){
       interaction:{ mode:'nearest', intersect:true },
       onClick: aoClicar ? (e, els) => { if(els.length) aoClicar(rotulos[els[0].index], conjuntos[els[0].datasetIndex].label); } : undefined,
       plugins:{ legend:{ position:'bottom' },
-        tooltip:{ callbacks:{ label: c => ' ' + fmt(c.parsed.y ?? c.parsed) } } } }
+        tooltip:{ callbacks:{ title: itens => {const t=titulosGraficos[id]; return t? t[itens[0].dataIndex] : itens[0].label;}, label: c => ' ' + fmt(c.parsed.y ?? c.parsed) } } } }
   });
 }
 
 
 function mostrarLegendaDetalhe(pares){
   const el=document.getElementById('legendaDetalhe'); if(!el)return;
-  el.innerHTML=pares.map((p,i)=>'<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.25)"><b>'+(i+1)+'.</b><span style="flex:1">'+p[0]+'</span><b>'+fmt(p[1])+'</b></div>').join('');
+  el.innerHTML=(pares.length?'<p class="dica">Passe o mouse ou toque numa coluna para ver a descrição completa. Maiores itens:</p>':'')+pares.slice(0,5).map((p,i)=>'<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.25)"><b>'+(i+1)+'.</b><span style="flex:1">'+p[0]+'</span><b>'+fmt(p[1])+'</b></div>').join('');
 }
 function renderizar(){
   // selects de categoria
@@ -571,7 +572,7 @@ function renderizar(){
       { label: detalheGrafico === 'receita' ? 'Entradas' : 'Saídas',
         data: itens.map(i => porItem[i]),
         backgroundColor: detalheGrafico === 'receita' ? '#15803D' : '#EF5E31' }],
-      num => alternarDescricao(itens[+num-1]));
+      num => alternarDescricao(itens[+num-1]), itens);
     mostrarLegendaDetalhe(itens.map(i=>[i,porItem[i]]));
   } else if(catAtual){
     // Zoom na categoria: cada sub-lançamento aparece separado
@@ -586,7 +587,7 @@ function renderizar(){
     desenhar('graficoMeses','bar', descricoes.map((_,i)=>String(i+1)), [
       { label:'Entradas', data:descricoes.map(d=>porDescricao[d].entradas), backgroundColor:'#15803D' },
       { label:'Saídas', data:descricoes.map(d=>porDescricao[d].saidas), backgroundColor:'#EF5E31' }],
-      num => alternarDescricao(descricoes[+num-1]));
+      num => alternarDescricao(descricoes[+num-1]), descricoes);
     mostrarLegendaDetalhe(descricoes.map(d=>[d,porDescricao[d].entradas+porDescricao[d].saidas]));
   } else {
     document.getElementById('tituloGraficoMeses').textContent = 'Entradas × saídas por mês';
