@@ -378,6 +378,13 @@ function prepararLogin(){
     : 'Primeiro acesso: escolha um usuário e uma senha para proteger o sistema neste navegador.';
   if(sessionStorage.getItem('controleFinanceiroSessao') === 'ok') mostrarApp();
 }
+function redefinirAcesso(){
+  if(!confirm('Redefinir o acesso neste aparelho? Seus lançamentos salvos aqui continuam guardados. Depois, entre com o usuário e a senha que quiser usar neste aparelho.')) return;
+  localStorage.removeItem('controleFinanceiroLogin');
+  localStorage.removeItem('controleFinanceiroSessao');
+  prepararLogin();
+  document.getElementById('erroLogin').textContent = 'Acesso redefinido. Agora entre com o usuário e a senha desejados para criar o acesso neste aparelho.';
+}
 async function entrar(){
   const usuario = document.getElementById('usuario').value.trim();
   const senha = document.getElementById('senha').value;
