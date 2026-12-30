@@ -92,8 +92,12 @@
     <section class="grade">
       <div class="cartao"><h2>Saídas por categoria</h2><canvas id="graficoCategorias"></canvas>
       <h3 style="margin-top:16px">Resumo por categoria</h3>
-      <div style="max-height:260px;overflow-y:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem">
-      <thead><tr><th style="text-align:left;padding:6px">Categoria</th><th style="text-align:right;padding:6px">Entradas</th><th style="text-align:right;padding:6px">Saídas</th><th style="text-align:right;padding:6px">Qtd</th></tr></thead>
+      <div style="display:flex;gap:8px;margin:8px 0">
+        <button class="secundario" id="btnResumoEntradas" onclick="alternarResumo('entradas')">Entradas</button>
+        <button class="secundario" id="btnResumoSaidas" onclick="alternarResumo('saidas')">Saídas</button>
+      </div>
+      <div style="max-height:240px;overflow-y:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem">
+      <thead><tr><th style="text-align:left;padding:6px">Categoria</th><th style="text-align:right;padding:6px" id="resumoColunaValor">Saídas</th><th style="text-align:right;padding:6px">Qtd</th></tr></thead>
       <tbody id="resumoCategorias"></tbody></table></div></div>
       <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="tituloGraficoMeses">Entradas × saídas por mês</h2><button class="botao secundario oculto" id="btnVoltarGrafico" onclick="voltarGraficoMeses()">← Voltar</button></div><canvas id="graficoMeses"></canvas><div id="legendaDetalhe" style="margin-top:10px;font-size:.9rem"></div></div>
       <div class="cartao oculto" id="cartaoSaldoAcumulado"><h2>Saldo acumulado</h2><canvas id="graficoSaldo"></canvas></div>

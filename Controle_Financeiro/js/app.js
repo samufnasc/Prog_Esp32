@@ -465,6 +465,25 @@ function mostrarLegendaDetalhe(pares){
   el.innerHTML=(pares.length?'<p class="dica">Passe o mouse ou toque numa coluna para ver a descrição completa. Todos os itens, do maior para o menor (role para ver):</p><div style="max-height:220px;overflow-y:auto;padding-right:6px">':'')+pares.slice().sort((a,b)=>b[1]-a[1]).map((p,i)=>'<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.25)"><b>'+(i+1)+'.</b><span style="flex:1">'+p[0]+'</span><b>'+fmt(p[1])+'</b></div>').join('');
 }
 let _reclassificado=false;
+
+let resumoModo='saidas';
+function alternarResumo(modo){resumoModo=modo;desenharResumo();}
+function desenharResumo(){
+  const resumoCat=window._resumoCat||{}; const entradas=resumoModo==='entradas';
+  const be=document.getElementById('btnResumoEntradas'),bs=document.getElementById('btnResumoSaidas');
+  if(be){be.style.opacity=entradas?'1':'.55';bs.style.opacity=entradas?'.55':'1';}
+  document.getElementById('resumoColunaValor').textContent=entradas?'Entradas':'Saídas';
+  const cats=Object.keys(resumoCat).filter(c=>(entradas?resumoCat[c].e:resumoCat[c].s)>0)
+    .sort((a,b)=>(entradas?resumoCat[b].e-resumoCat[a].e:resumoCat[b].s-resumoCat[a].s));
+  const maxV=Math.max(1,...cats.map(c=>entradas?resumoCat[c].e:resumoCat[c].s));
+  const maxQ=Math.max(1,...cats.map(c=>entradas?resumoCat[c].qe:resumoCat[c].qs));
+  const cor=entradas?'#22C55E':'#EF5E31';
+  document.getElementById('resumoCategorias').innerHTML=cats.map(c=>{const r=resumoCat[c];const v=entradas?r.e:r.s;const q=entradas?r.qe:r.qs;
+    return '<tr style="cursor:pointer" onclick="alternarCategoria(\''+c.replaceAll("'","")+'\')"><td style="padding:6px"><b>'+c+'</b></td>'
+    +'<td style="position:relative;text-align:right;padding:6px"><span style="position:absolute;right:0;top:2px;bottom:2px;width:'+Math.round(v/maxV*100)+'%;background:'+cor+';opacity:.35;border-radius:4px"></span><span style="position:relative">'+fmt(v)+'</span></td>'
+    +'<td style="position:relative;text-align:right;padding:6px"><span style="position:absolute;right:0;top:2px;bottom:2px;width:'+Math.round(q/maxQ*100)+'%;background:#3B82F6;opacity:.35;border-radius:4px"></span><span style="position:relative">'+q+'</span></td></tr>';}).join('')
+    || '<tr><td colspan="3" style="padding:8px">Nenhum valor aqui neste filtro.</td></tr>';
+}
 function renderizar(){
   if(!_reclassificado){_reclassificado=true;let mudou=false;dados.lancamentos.forEach(l=>{if(l.categoria==='Outros'){const c=categorizar(l.descricao,l.tipo);if(c!=='Outros'){l.categoria=c;mudou=true;}}});if(mudou)salvar();}
   // selects de categoria
@@ -563,11 +582,8 @@ function renderizar(){
 
   // Resumo por categoria com barras dentro das células (ideia Power BI)
   const resumoCat={};
-  visiveis.forEach(l=>{const r=resumoCat[l.categoria]=resumoCat[l.categoria]||{e:0,s:0,q:0};r.q++;if(l.tipo==='receita')r.e+=l.valor;else r.s+=l.valor;});
-  const maxE=Math.max(1,...Object.values(resumoCat).map(r=>r.e)),maxS=Math.max(1,...Object.values(resumoCat).map(r=>r.s)),maxQ=Math.max(1,...Object.values(resumoCat).map(r=>r.q));
-  const barra=(v,max,cor)=>'<td style="position:relative;text-align:right;padding:6px"><span style="position:absolute;right:0;top:2px;bottom:2px;width:'+Math.round(v/max*100)+'%;background:'+cor+';opacity:.35;border-radius:4px"></span><span style="position:relative">'+(v?fmt(v):'—')+'</span></td>';
-  document.getElementById('resumoCategorias').innerHTML=Object.keys(resumoCat).sort((a,b)=>(resumoCat[b].e+resumoCat[b].s)-(resumoCat[a].e+resumoCat[a].s)).map(c=>{const r=resumoCat[c];
-    return '<tr style="cursor:pointer" onclick="alternarCategoria(\''+c.replaceAll("'","")+'\')"><td style="padding:6px"><b>'+c+'</b></td>'+barra(r.e,maxE,'#22C55E')+barra(r.s,maxS,'#EF5E31')+'<td style="position:relative;text-align:right;padding:6px"><span style="position:absolute;right:0;top:2px;bottom:2px;width:'+Math.round(r.q/maxQ*100)+'%;background:#3B82F6;opacity:.35;border-radius:4px"></span><span style="position:relative">'+r.q+'</span></td></tr>';}).join('');
+  visiveis.forEach(l=>{const r=resumoCat[l.categoria]=resumoCat[l.categoria]||{e:0,s:0,qe:0,qs:0};if(l.tipo==='receita'){r.e+=l.valor;r.qe++;}else{r.s+=l.valor;r.qs++;}});
+  window._resumoCat=resumoCat; desenharResumo();
   const meses = Object.keys(porMes).sort();
   document.getElementById('btnVoltarGrafico').classList.toggle('oculto', !detalheGrafico && !catAtual);
   if(detalheGrafico){
