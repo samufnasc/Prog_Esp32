@@ -144,6 +144,8 @@
   .cartao:has(.dropdown){position:relative;z-index:5;overflow:visible}
   #btnMenu{z-index:120 !important}
   .menu-lateral{z-index:110 !important}
+  main{position:relative;z-index:2}
+  footer{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -180,7 +182,7 @@
   <button class="menu-item" onclick="irAvancado('blocoFiltros')">Dashboard e filtros</button>
   <button class="menu-item" onclick="irAvancado('blocoAvancado')">Dívidas, metas e limites</button>
   <button class="menu-item" onclick="fecharMenu();abrirApagar()">Apagar dados…</button>
-  <button class="menu-item" onclick="fecharMenu();definirModo('avancado');exportarCSV()">Exportar CSV</button>
+  <button class="menu-item" onclick="fecharMenu();irExportar()">Exportar CSV</button>
   <div class="menu-titulo">Aparência e modo</div>
   <button class="menu-item" onclick="alternarTema()">Alternar tema claro / escuro</button>
   <button class="menu-item" onclick="fecharMenu();definirModo(modo==='essencial'?'avancado':'essencial')">Trocar Essencial / Avançado</button>
@@ -332,7 +334,7 @@
         <div id="listaLimites"></div>
         </div>
       </div>
-      <div class="cartao acordeao">
+      <div class="cartao acordeao" id="secaoExportar">
         <button class="acordeao-cabecalho" onclick="alternarAcordeao(this)">Exportar e reserva<span class="seta">▾</span></button>
         <div class="acordeao-corpo oculto">
         <p class="dica">Tire seus dados do sistema: relatório em PDF, planilha em CSV para Excel/Power BI, ou reserva completa em JSON para guardar e restaurar depois.</p>
@@ -985,6 +987,7 @@ aplicarTema(localStorage.getItem('controleFinanceiroTema') || 'claro');
 prepararLogin();
 function alternarTelaCheia(){var el=document.documentElement;if(document.fullscreenElement){document.exitFullscreen()}else if(el.requestFullscreen){el.requestFullscreen()}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen()}}
 document.body.appendChild(document.getElementById('btnMenu'));document.body.appendChild(document.getElementById('menuLateral'));
+function irExportar(){definirModo('avancado');var sec=document.getElementById('secaoExportar');sec.classList.add('aberto');sec.querySelector('.acordeao-corpo').classList.remove('oculto');sec.scrollIntoView({behavior:'smooth',block:'start'});}
 </script>
 <button onclick="alternarTelaCheia()" id="botaoTelaCheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
 </body>
