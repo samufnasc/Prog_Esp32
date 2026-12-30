@@ -600,7 +600,7 @@ function alternarMenu(){
 function irPara(id){
   fecharMenu();
   const el = document.getElementById(id);
-  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  if(el){ if(el.classList.contains('acordeao')){el.classList.add('aberto');var c=el.querySelector('.acordeao-corpo');if(c)c.classList.remove('oculto');} el.scrollIntoView({behavior:'smooth', block:'start'}); }
 }
 function irAvancado(id){ definirModo('avancado'); setTimeout(()=>irPara(id), 60); }
 
