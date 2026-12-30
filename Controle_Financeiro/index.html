@@ -690,8 +690,7 @@ function exportarPDF(){
     + '<h1>Controle Financeiro</h1><p>Relatório gerado em ' + new Date().toLocaleDateString('pt-BR') + '</p>'
     + '<div class="resumo"><span>Entradas: <b style="color:#15803D">'+fmt(entradas)+'</b></span><span>Saídas: <b style="color:#DC2626">'+fmt(saidas)+'</b></span><span>Saldo: <b>'+fmt(entradas-saidas)+'</b></span></div>'
     + '<table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Forma</th><th>Status</th><th style="text-align:right">Valor</th></tr>' + linhas + '</table>'
-    + '<script>window.onload=()=>window.print()<\/script><button id="botaoTelaCheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
-</body></html>');
+    + '<script>window.onload=()=>window.print()<\/script></body></html>');
   w.document.close();
 }
 
@@ -973,7 +972,8 @@ function renderizar(){
 aplicarTema(localStorage.getItem('controleFinanceiroTema') || 'claro');
 ['usuario','senha'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if(e.key === 'Enter') entrar(); }));
 prepararLogin();
-document.getElementById("botaoTelaCheia").onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen()}};
+var _btc=document.getElementById("botaoTelaCheia");if(_btc)_btc.onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen()}};
 </script>
+<button id="botaoTelaCheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
 </body>
 </html>
