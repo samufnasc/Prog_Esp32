@@ -284,10 +284,12 @@
 
     <section>
       <!-- Próximas contas -->
-      <div class="cartao" id="proximasContas">
-        <h2>Próximas contas e pendências</h2>
+      <div class="cartao acordeao" id="proximasContas">
+        <button class="acordeao-cabecalho" onclick="alternarAcordeao(this)">Próximas contas e pendências<span class="seta">▾</span></button>
+        <div class="acordeao-corpo oculto">
         <ul class="lista" id="listaPendencias"></ul>
         <p class="dica" id="semPendencias">Nada pendente. Tudo em dia por aqui.</p>
+        </div>
       </div>
     </section>
     <div class="espaco"></div>
@@ -330,8 +332,9 @@
         <div id="listaLimites"></div>
         </div>
       </div>
-      <div class="cartao">
-        <h2>Exportar e reserva</h2>
+      <div class="cartao acordeao">
+        <button class="acordeao-cabecalho" onclick="alternarAcordeao(this)">Exportar e reserva<span class="seta">▾</span></button>
+        <div class="acordeao-corpo oculto">
         <p class="dica">Tire seus dados do sistema: relatório em PDF, planilha em CSV para Excel/Power BI, ou reserva completa em JSON para guardar e restaurar depois.</p>
         <div class="dropdown">
           <button class="secundario" onclick="document.getElementById('menuExportar').classList.toggle('oculto')">Exportar ▾</button>
@@ -341,14 +344,17 @@
             <button onclick="exportarJSON()">Reserva JSON<small>Cópia completa dos dados, para guardar</small></button>
           </div>
         </div>
+        </div>
       </div>
     </section>
     <div class="espaco"></div>
 
-    <section class="cartao" id="secaoLancamentos">
-      <h2>Lançamentos</h2>
+    <section class="cartao acordeao" id="secaoLancamentos">
+      <button class="acordeao-cabecalho" onclick="alternarAcordeao(this)">Lançamentos<span class="seta">▾</span></button>
+      <div class="acordeao-corpo oculto">
       <ul class="lista" id="lista"></ul>
       <p class="dica" id="semLancamentos">Nenhum lançamento neste filtro ainda.</p>
+      </div>
     </section>
   </div>
 </main>
