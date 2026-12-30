@@ -44,6 +44,7 @@
   <button class="menu-item" onclick="fecharMenu();abrirApagar()">Apagar dados…</button>
   <button class="menu-item" onclick="fecharMenu();irExportar()">Exportar CSV</button>
   <button class="menu-item" onclick="fecharMenu();abrirImportarExtrato()">Importar extrato do banco</button>
+  <button class="menu-item" onclick="fecharMenu();reclassificarOutros()">Reclassificar categorias (Outros)</button>
   <div class="menu-titulo">Aparência e modo</div>
   <button class="menu-item" onclick="alternarTema()">Alternar tema claro / escuro</button>
   <button class="menu-item" onclick="fecharMenu();definirModo(modo==='essencial'?'avancado':'essencial')">Trocar Essencial / Avançado</button>
@@ -90,7 +91,7 @@
     <!-- Gráficos -->
     <section class="grade">
       <div class="cartao"><h2>Saídas por categoria</h2><canvas id="graficoCategorias"></canvas></div>
-      <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="tituloGraficoMeses">Entradas × saídas por mês</h2><button class="botao secundario oculto" id="btnVoltarGrafico" onclick="voltarGraficoMeses()">← Voltar</button></div><canvas id="graficoMeses"></canvas></div>
+      <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="tituloGraficoMeses">Entradas × saídas por mês</h2><button class="botao secundario oculto" id="btnVoltarGrafico" onclick="voltarGraficoMeses()">← Voltar</button></div><canvas id="graficoMeses"></canvas><div id="legendaDetalhe" style="margin-top:10px;font-size:.9rem"></div></div>
       <div class="cartao oculto" id="cartaoSaldoAcumulado"><h2>Saldo acumulado</h2><canvas id="graficoSaldo"></canvas></div>
       <div class="cartao oculto" id="cartaoScore">
         <h2>Saúde financeira</h2>
