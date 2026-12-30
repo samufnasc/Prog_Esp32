@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- versao 2026-12-29 noite -->
 <title>Controle Financeiro — Essencial &amp; Avançado</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">document.getElementById("botaoTelaCheia").onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen()}};
-</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root{
     --azul:#0E2D63; --azul2:#1A4B9F; --laranja:#EF5E31; --laranja2:#F97316;
@@ -974,6 +973,7 @@ function renderizar(){
 aplicarTema(localStorage.getItem('controleFinanceiroTema') || 'claro');
 ['usuario','senha'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if(e.key === 'Enter') entrar(); }));
 prepararLogin();
+document.getElementById("botaoTelaCheia").onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen()}};
 </script>
 </body>
 </html>
