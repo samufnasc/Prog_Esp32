@@ -86,6 +86,8 @@
   .veu.aberto{opacity:1;pointer-events:auto}
   .gaveta{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--cartao);color:var(--texto);z-index:60;transform:translateX(105%);transition:transform .3s ease;box-shadow:-16px 0 40px rgba(2,6,23,.25);overflow-y:auto;padding:22px}
   .gaveta.aberta{transform:translateX(0)}
+  .check-linha{display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;font-size:.98rem}
+  .check-linha input{width:20px;height:20px;accent-color:var(--laranja)}
   .gaveta-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .gaveta-cabecalho h2{margin:0}
   .fechar{background:var(--fundo);border:1px solid var(--borda);color:var(--texto);width:40px;height:40px;border-radius:999px;font-size:1.1rem;cursor:pointer}
@@ -162,7 +164,7 @@
   <div class="menu-titulo">Avançado</div>
   <button class="menu-item" onclick="irAvancado('blocoFiltros')">Dashboard e filtros</button>
   <button class="menu-item" onclick="irAvancado('blocoAvancado')">Dívidas, metas e limites</button>
-  <button class="menu-item" onclick="fecharMenu();apagarTodos()">Apagar todos os dados</button>
+  <button class="menu-item" onclick="fecharMenu();abrirApagar()">Apagar dados…</button>
   <button class="menu-item" onclick="fecharMenu();definirModo('avancado');exportarCSV()">Exportar CSV</button>
   <div class="menu-titulo">Aparência e modo</div>
   <button class="menu-item" onclick="alternarTema()">Alternar tema claro / escuro</button>
@@ -220,6 +222,24 @@
       </div>
     </section>
     <div class="espaco"></div>
+
+    <!-- Apagar dados: seleção com caixinhas -->
+    <div class="veu" id="veuApagar" onclick="fecharApagar()"></div>
+    <aside class="gaveta" id="gavetaApagar" aria-label="Apagar dados">
+        <div class="gaveta-cabecalho"><h2>Apagar dados</h2><button class="fechar" onclick="fecharApagar()" aria-label="Fechar">✕</button></div>
+        <p class="dica">Marque o que será apagado no computador e no celular. Nada é apagado até você confirmar.</p>
+        <label class="check-linha"><input type="checkbox" id="apagarTudo" onchange="alternarApagarTudo(this)"> <strong>Selecionar tudo</strong></label>
+        <h3>Por tipo</h3>
+        <label class="check-linha"><input type="checkbox" class="apagar-opcao" id="apagarEntradas"> Entradas</label>
+        <label class="check-linha"><input type="checkbox" class="apagar-opcao" id="apagarSaidas"> Saídas</label>
+        <label class="check-linha"><input type="checkbox" class="apagar-opcao" id="apagarDividas"> Dívidas</label>
+        <label class="check-linha"><input type="checkbox" class="apagar-opcao" id="apagarMetas"> Metas</label>
+        <label class="check-linha"><input type="checkbox" class="apagar-opcao" id="apagarLimites"> Limites por categoria</label>
+        <h3>Lançamentos por categoria</h3>
+        <div id="apagarCategorias"></div>
+        <button class="principal" style="margin-top:16px;background:#dc2626" onclick="executarApagar()">Apagar selecionados</button>
+        <button class="mini" style="margin-top:10px" onclick="fecharApagar()">Cancelar</button>
+    </aside>
 
     <!-- Novo lançamento: gaveta vertical à direita -->
     <div class="veu" id="veu" onclick="fecharLancamento()"></div>
@@ -475,12 +495,49 @@ async function entrarLocal(){
   }
   sessionStorage.setItem('controleFinanceiroSessao','ok'); mostrarApp();
 }
-function apagarTodos(){
-  if(!confirm('Apagar TODOS os dados? Lançamentos, dívidas, metas e limites serão apagados no computador e no celular.')) return;
-  if(!confirm('Tem certeza? Essa ação não tem volta. Dica: exporte um JSON antes, se quiser guardar uma reserva.')) return;
-  dados = {lancamentos:[], dividas:[], metas:[], categorias:dados.categorias, limites:{}};
-  salvar(); renderizar();
-  alert('Tudo apagado. Sistema zerado nos dois aparelhos.');
+function abrirApagar(){
+  const caixa = document.getElementById('apagarCategorias');
+  caixa.innerHTML = dados.categorias.map(c =>
+    `<label class="check-linha"><input type="checkbox" class="apagar-opcao apagar-categoria" value="${c}"> ${c}</label>`).join('');
+  document.querySelectorAll('#gavetaApagar input[type=checkbox]').forEach(i => i.checked = false);
+  document.getElementById('veuApagar').classList.add('aberto');
+  document.getElementById('gavetaApagar').classList.add('aberta');
+}
+function fecharApagar(){
+  document.getElementById('veuApagar').classList.remove('aberto');
+  document.getElementById('gavetaApagar').classList.remove('aberta');
+}
+function alternarApagarTudo(origem){
+  document.querySelectorAll('#gavetaApagar .apagar-opcao').forEach(i => i.checked = origem.checked);
+}
+function executarApagar(){
+  const entradas = document.getElementById('apagarEntradas').checked;
+  const saidas = document.getElementById('apagarSaidas').checked;
+  const dividas = document.getElementById('apagarDividas').checked;
+  const metas = document.getElementById('apagarMetas').checked;
+  const limites = document.getElementById('apagarLimites').checked;
+  const cats = [...document.querySelectorAll('.apagar-categoria:checked')].map(i => i.value);
+  if(!entradas && !saidas && !dividas && !metas && !limites && !cats.length){
+    alert('Marque pelo menos uma caixinha do que será apagado.'); return;
+  }
+  const antes = dados.lancamentos.length;
+  const partes = [];
+  if(entradas) partes.push('todas as entradas');
+  if(saidas) partes.push('todas as saídas');
+  if(cats.length) partes.push('lançamentos das categorias: ' + cats.join(', '));
+  if(dividas) partes.push('dívidas');
+  if(metas) partes.push('metas');
+  if(limites) partes.push('limites por categoria');
+  if(!confirm('Apagar ' + partes.join('; ') + '? Vale para o computador e o celular, sem volta.')) return;
+  dados.lancamentos = dados.lancamentos.filter(l =>
+    !(entradas && l.tipo === 'receita') &&
+    !(saidas && l.tipo === 'despesa') &&
+    !cats.includes(l.categoria));
+  if(dividas) dados.dividas = [];
+  if(metas) dados.metas = [];
+  if(limites) dados.limites = {};
+  salvar(); renderizar(); fecharApagar();
+  alert('Pronto: ' + (antes - dados.lancamentos.length) + ' lançamento(s) apagado(s), nos dois aparelhos.');
 }
 async function sair(){
   sessionStorage.removeItem('controleFinanceiroSessao');
