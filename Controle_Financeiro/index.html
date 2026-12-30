@@ -33,6 +33,15 @@
   .cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);padding:20px;margin-bottom:16px;box-shadow:var(--sombra)}
   .cartao h2{margin:0 0 14px;font-size:1.05rem}
   .oculto{display:none!important}
+  .acordeao-cabecalho{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--texto);font-size:1.05rem;font-weight:800;cursor:pointer;padding:2px 0}
+  .acordeao-cabecalho .seta{color:var(--laranja);transition:transform .25s}
+  .cartao.aberto .acordeao-cabecalho .seta{transform:rotate(180deg)}
+  .acordeao-corpo{margin-top:12px}
+  .dropdown{position:relative;display:inline-block}
+  .dropdown-menu{position:absolute;left:0;top:calc(100% + 6px);background:var(--cartao);border:1px solid var(--borda);border-radius:12px;box-shadow:0 16px 36px rgba(2,6,23,.18);min-width:240px;padding:6px;z-index:30}
+  .dropdown-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--texto);padding:11px 12px;border-radius:9px;font-weight:700;cursor:pointer;font-size:.95rem}
+  .dropdown-menu button:hover{background:var(--fundo)}
+  .dropdown-menu small{display:block;font-weight:400;color:var(--suave)}
   .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
   .chip{background:var(--azul);color:#fff;border:0;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:.88rem}
   .chip:hover{background:var(--laranja)}
@@ -196,7 +205,7 @@
     <!-- Gráficos -->
     <section class="grade">
       <div class="cartao"><h2>Saídas por categoria</h2><canvas id="graficoCategorias"></canvas></div>
-      <div class="cartao"><h2 id="tituloGraficoMeses">Entradas × saídas por mês</h2><canvas id="graficoMeses"></canvas></div>
+      <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="tituloGraficoMeses">Entradas × saídas por mês</h2><button class="botao secundario oculto" id="btnVoltarGrafico" onclick="voltarGraficoMeses()">← Voltar</button></div><canvas id="graficoMeses"></canvas></div>
       <div class="cartao oculto" id="cartaoSaldoAcumulado"><h2>Saldo acumulado</h2><canvas id="graficoSaldo"></canvas></div>
       <div class="cartao oculto" id="cartaoScore">
         <h2>Saúde financeira</h2>
@@ -244,9 +253,10 @@
     <div class="espaco"></div>
 
     <!-- Dívidas e metas: Avançado (metas também resumidas no Essencial pela lista) -->
-    <section class="grade oculto" id="blocoAvancado">
-      <div class="cartao">
-        <h2>Dívidas</h2>
+    <section class="grade oculto" id="blocoAvancado" style="align-items:start">
+      <div class="cartao acordeao">
+        <button class="acordeao-cabecalho" onclick="alternarAcordeao(this)">Dívidas<span class="seta">▾</span></button>
+        <div class="acordeao-corpo oculto">
         <label>Descrição<input id="dividaDescricao" placeholder="Ex.: cartão, empréstimo"></label>
         <div class="linha-form">
           <label>Valor (R$)<input id="dividaValor" type="number" step="0.01" min="0"></label>
@@ -254,9 +264,11 @@
         </div>
         <button class="principal" onclick="adicionarDivida()">Adicionar dívida</button>
         <ul class="lista" id="listaDividas"></ul>
+        </div>
       </div>
-      <div class="cartao">
-        <h2>Metas</h2>
+      <div class="cartao acordeao">
+        <button class="acordeao-cabecalho" onclick="alternarAcordeao(this)">Metas<span class="seta">▾</span></button>
+        <div class="acordeao-corpo oculto">
         <label>Objetivo<input id="metaDescricao" placeholder="Ex.: reserva de emergência"></label>
         <div class="linha-form">
           <label>Valor da meta (R$)<input id="metaValor" type="number" step="0.01" min="0"></label>
@@ -265,21 +277,30 @@
         </div>
         <button class="principal" onclick="adicionarMeta()">Adicionar meta</button>
         <div id="listaMetas"></div>
+        </div>
       </div>
-      <div class="cartao">
-        <h2>Limite por categoria (mês)</h2>
+      <div class="cartao acordeao">
+        <button class="acordeao-cabecalho" onclick="alternarAcordeao(this)">Limite por categoria (mês)<span class="seta">▾</span></button>
+        <div class="acordeao-corpo oculto">
         <div class="linha-form">
           <label>Categoria<select id="limiteCategoria"></select></label>
           <label>Limite (R$)<input id="limiteValor" type="number" step="0.01" min="0"></label>
         </div>
         <button class="secundario" onclick="definirLimite()">Definir limite</button>
         <div id="listaLimites"></div>
+        </div>
       </div>
       <div class="cartao">
         <h2>Exportar e reserva</h2>
-        <p class="dica">Baixe seus lançamentos em CSV para abrir no Excel ou Power BI, ou faça uma reserva completa em JSON.</p>
-        <button class="secundario" onclick="exportarCSV()">Exportar CSV</button>
-        <button class="secundario" onclick="exportarJSON()">Exportar reserva (JSON)</button>
+        <p class="dica">Tire seus dados do sistema: relatório em PDF, planilha em CSV para Excel/Power BI, ou reserva completa em JSON para guardar e restaurar depois.</p>
+        <div class="dropdown">
+          <button class="secundario" onclick="document.getElementById('menuExportar').classList.toggle('oculto')">Exportar ▾</button>
+          <div class="dropdown-menu oculto" id="menuExportar">
+            <button onclick="exportarPDF()">Relatório em PDF<small>Resumo e lançamentos, pronto para imprimir ou salvar</small></button>
+            <button onclick="exportarCSV()">Planilha CSV<small>Para abrir no Excel ou Power BI</small></button>
+            <button onclick="exportarJSON()">Reserva JSON<small>Cópia completa dos dados, para guardar</small></button>
+          </div>
+        </div>
       </div>
     </section>
     <div class="espaco"></div>
@@ -294,7 +315,7 @@
 
 <footer>
   <span>Controle Financeiro • modo <b id="rodapeModo">Essencial</b></span>
-  <span>Dados salvos neste navegador • laranja, azul e branco, nossa essência</span>
+  <span>Desenvolvido por Samuel Nascimento com ajuda do Espírito Santo.</span>
 </footer>
 
 <script>
@@ -320,6 +341,7 @@ if(!dados){
 let modo = localStorage.getItem('controleFinanceiroModo') || 'essencial';
 let formaFiltro = '';
 let descricaoFiltro = '';
+let detalheGrafico = ''; // '' | 'receita' | 'despesa' — coluna expandida em detalhes
 function salvar(){ localStorage.setItem('controleFinanceiroV3', JSON.stringify(dados)); }
 
 // --- Tema claro / escuro ---
@@ -377,7 +399,12 @@ function mostrarApp(){
   document.getElementById('btnNovoTopo').classList.remove('oculto');
   document.getElementById('btnMenu').classList.remove('oculto');
   document.getElementById('data').value = hojeISO();
+  ['filtroMes','filtroCategoria','filtroTipo','filtroStatus','filtroBusca'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  formaFiltro = ''; descricaoFiltro = ''; detalheGrafico = '';
   definirModo(modo);
+  renderizar();
 }
 
 // --- Menu lateral retrátil (coluna à esquerda, nos dois modos) ---
@@ -491,6 +518,41 @@ function exportarCSV(){
   baixar('controle-financeiro.csv', '\uFEFF' + linhas.map(r => r.map(c => '"'+String(c ?? '').replaceAll('"','""')+'"').join(';')).join('\n'), 'text/csv;charset=utf-8');
 }
 function exportarJSON(){ baixar('controle-financeiro-reserva.json', JSON.stringify(dados, null, 2), 'application/json'); }
+function exportarPDF(){
+  const entradas = dados.lancamentos.filter(l=>l.tipo==='receita').reduce((a,l)=>a+l.valor,0);
+  const saidas = dados.lancamentos.filter(l=>l.tipo==='despesa').reduce((a,l)=>a+l.valor,0);
+  const linhas = dados.lancamentos.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(l =>
+    '<tr><td>'+l.data+'</td><td>'+l.descricao+'</td><td>'+l.categoria+'</td><td>'+l.forma+'</td><td>'+l.status+'</td><td style="text-align:right;color:'+(l.tipo==='receita'?'#15803D':'#DC2626')+'">'+(l.tipo==='receita'?'+':'-')+' '+fmt(l.valor)+'</td></tr>').join('');
+  const w = window.open('', '_blank');
+  w.document.write('<html><head><title>Controle Financeiro — Relatório</title><style>body{font-family:Arial,sans-serif;color:#0F2D63;margin:32px}h1{margin-bottom:2px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border-bottom:1px solid #E2E8F0;padding:8px;text-align:left}th{background:#0F2D63;color:#fff}.resumo{display:flex;gap:24px;margin-top:14px;font-size:1.05rem}</style></head><body>'
+    + '<h1>Controle Financeiro</h1><p>Relatório gerado em ' + new Date().toLocaleDateString('pt-BR') + '</p>'
+    + '<div class="resumo"><span>Entradas: <b style="color:#15803D">'+fmt(entradas)+'</b></span><span>Saídas: <b style="color:#DC2626">'+fmt(saidas)+'</b></span><span>Saldo: <b>'+fmt(entradas-saidas)+'</b></span></div>'
+    + '<table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Forma</th><th>Status</th><th style="text-align:right">Valor</th></tr>' + linhas + '</table>'
+    + '<script>window.onload=()=>window.print()<\/script></body></html>');
+  w.document.close();
+}
+
+// --- Menus que retraem ao clicar fora ---
+function alternarAcordeao(botao){
+  const cartao = botao.closest('.cartao');
+  const corpo = cartao.querySelector('.acordeao-corpo');
+  const abrir = corpo.classList.contains('oculto');
+  document.querySelectorAll('.acordeao').forEach(c => {
+    c.classList.remove('aberto');
+    c.querySelector('.acordeao-corpo').classList.add('oculto');
+  });
+  if(abrir){ cartao.classList.add('aberto'); corpo.classList.remove('oculto'); }
+}
+document.addEventListener('click', e => {
+  const menu = document.getElementById('menuExportar');
+  if(menu && !e.target.closest('.dropdown')) menu.classList.add('oculto');
+  if(!e.target.closest('.acordeao')){
+    document.querySelectorAll('.acordeao').forEach(c => {
+      c.classList.remove('aberto');
+      c.querySelector('.acordeao-corpo').classList.add('oculto');
+    });
+  }
+});
 
 // --- Cross-filter estilo Power BI (clicar filtra, clicar de novo limpa) ---
 function filtrarPorKpi(tipo){
@@ -512,11 +574,21 @@ function limparFiltrosPowerBI(){
   document.getElementById('filtroStatus').value = '';
   document.getElementById('filtroMes').value = '';
   document.getElementById('filtroBusca').value = '';
-  formaFiltro = ''; descricaoFiltro = '';
+  formaFiltro = ''; descricaoFiltro = ''; detalheGrafico = '';
   renderizar();
 }
 function alternarForma(forma){ formaFiltro = formaFiltro === forma ? '' : forma; renderizar(); }
 function alternarDescricao(desc){ descricaoFiltro = descricaoFiltro === desc ? '' : desc; renderizar(); }
+function expandirColuna(mes, rotulo){
+  detalheGrafico = rotulo === 'Entradas' ? 'receita' : 'despesa';
+  document.getElementById('filtroMes').value = mes;
+  renderizar();
+}
+function voltarGraficoMeses(){
+  detalheGrafico = ''; descricaoFiltro = '';
+  document.getElementById('filtroMes').value = '';
+  renderizar();
+}
 function alternarMes(mes){
   const sel = document.getElementById('filtroMes');
   sel.value = sel.value === mes ? '' : mes;
@@ -539,7 +611,8 @@ function desenhar(id, tipo, rotulos, conjuntos, aoClicar){
   graficos[id] = new Chart(document.getElementById(id), {
     type: tipo, data: { labels: rotulos, datasets: conjuntos },
     options: { responsive:true, animation:{duration:500},
-      onClick: aoClicar ? (e, els) => { if(els.length) aoClicar(rotulos[els[0].index]); } : undefined,
+      interaction:{ mode:'nearest', intersect:true },
+      onClick: aoClicar ? (e, els) => { if(els.length) aoClicar(rotulos[els[0].index], conjuntos[els[0].datasetIndex].label); } : undefined,
       plugins:{ legend:{ position:'bottom' },
         tooltip:{ callbacks:{ label: c => ' ' + fmt(c.parsed.y ?? c.parsed) } } } }
   });
@@ -640,7 +713,22 @@ function renderizar(){
     [{ data:Object.values(porCategoria), backgroundColor:CORES }],
     cat => alternarCategoria(cat));
   const meses = Object.keys(porMes).sort();
-  if(catAtual){
+  document.getElementById('btnVoltarGrafico').classList.toggle('oculto', !detalheGrafico && !catAtual);
+  if(detalheGrafico){
+    const nomeTipo = detalheGrafico === 'receita' ? 'entradas' : 'saídas';
+    document.getElementById('tituloGraficoMeses').textContent =
+      'Detalhe das ' + nomeTipo + (mesFiltro ? ' de ' + mesFiltro : '') + ' — cada item separado';
+    const porItem = {};
+    visiveis.filter(l => l.tipo === detalheGrafico).forEach(l => {
+      porItem[l.descricao] = (porItem[l.descricao] || 0) + l.valor;
+    });
+    const itens = Object.keys(porItem).sort((a,b) => porItem[b] - porItem[a]);
+    desenhar('graficoMeses','bar', itens, [
+      { label: detalheGrafico === 'receita' ? 'Entradas' : 'Saídas',
+        data: itens.map(i => porItem[i]),
+        backgroundColor: detalheGrafico === 'receita' ? '#15803D' : '#EF5E31' }],
+      desc => alternarDescricao(desc));
+  } else if(catAtual){
     // Zoom na categoria: cada sub-lançamento aparece separado
     document.getElementById('tituloGraficoMeses').textContent = 'Detalhe da categoria ' + catAtual + ' (clique nela de novo para voltar)';
     const porDescricao = {};
@@ -659,7 +747,7 @@ function renderizar(){
     desenhar('graficoMeses','bar', meses, [
       { label:'Entradas', data:meses.map(m=>porMes[m].entradas), backgroundColor:'#15803D' },
       { label:'Saídas', data:meses.map(m=>porMes[m].saidas), backgroundColor:'#EF5E31' }],
-      mes => alternarMes(mes));
+      (mes, rotulo) => expandirColuna(mes, rotulo));
   }
   if(av){
     let acumulado = 0;
