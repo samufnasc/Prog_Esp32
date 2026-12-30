@@ -560,6 +560,14 @@ function renderizar(){
   desenhar('graficoCategorias','doughnut', Object.keys(porCategoria),
     [{ data:Object.values(porCategoria), backgroundColor:CORES }],
     cat => alternarCategoria(cat));
+
+  // Resumo por categoria com barras dentro das células (ideia Power BI)
+  const resumoCat={};
+  visiveis.forEach(l=>{const r=resumoCat[l.categoria]=resumoCat[l.categoria]||{e:0,s:0,q:0};r.q++;if(l.tipo==='receita')r.e+=l.valor;else r.s+=l.valor;});
+  const maxE=Math.max(1,...Object.values(resumoCat).map(r=>r.e)),maxS=Math.max(1,...Object.values(resumoCat).map(r=>r.s)),maxQ=Math.max(1,...Object.values(resumoCat).map(r=>r.q));
+  const barra=(v,max,cor)=>'<td style="position:relative;text-align:right;padding:6px"><span style="position:absolute;right:0;top:2px;bottom:2px;width:'+Math.round(v/max*100)+'%;background:'+cor+';opacity:.35;border-radius:4px"></span><span style="position:relative">'+(v?fmt(v):'—')+'</span></td>';
+  document.getElementById('resumoCategorias').innerHTML=Object.keys(resumoCat).sort((a,b)=>(resumoCat[b].e+resumoCat[b].s)-(resumoCat[a].e+resumoCat[a].s)).map(c=>{const r=resumoCat[c];
+    return '<tr style="cursor:pointer" onclick="alternarCategoria(\''+c.replaceAll("'","")+'\')"><td style="padding:6px"><b>'+c+'</b></td>'+barra(r.e,maxE,'#22C55E')+barra(r.s,maxS,'#EF5E31')+'<td style="position:relative;text-align:right;padding:6px"><span style="position:absolute;right:0;top:2px;bottom:2px;width:'+Math.round(r.q/maxQ*100)+'%;background:#3B82F6;opacity:.35;border-radius:4px"></span><span style="position:relative">'+r.q+'</span></td></tr>';}).join('');
   const meses = Object.keys(porMes).sort();
   document.getElementById('btnVoltarGrafico').classList.toggle('oculto', !detalheGrafico && !catAtual);
   if(detalheGrafico){
