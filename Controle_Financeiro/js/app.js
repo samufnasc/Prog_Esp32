@@ -425,6 +425,7 @@ function expandirColuna(mes, rotulo){
 }
 function voltarGraficoMeses(){
   detalheGrafico = ''; descricaoFiltro = '';
+  document.getElementById('filtroCategoria').value = '';
   document.getElementById('filtroMes').value = '';
   renderizar();
 }
@@ -461,9 +462,11 @@ function desenhar(id, tipo, rotulos, conjuntos, aoClicar, titulos){ if(titulos)t
 
 function mostrarLegendaDetalhe(pares){
   const el=document.getElementById('legendaDetalhe'); if(!el)return;
-  el.innerHTML=(pares.length?'<p class="dica">Passe o mouse ou toque numa coluna para ver a descrição completa. Maiores itens:</p>':'')+pares.slice(0,5).map((p,i)=>'<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.25)"><b>'+(i+1)+'.</b><span style="flex:1">'+p[0]+'</span><b>'+fmt(p[1])+'</b></div>').join('');
+  el.innerHTML=(pares.length?'<p class="dica">Passe o mouse ou toque numa coluna para ver a descrição completa. Todos os itens, do maior para o menor (role para ver):</p><div style="max-height:220px;overflow-y:auto;padding-right:6px">':'')+pares.slice().sort((a,b)=>b[1]-a[1]).map((p,i)=>'<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.25)"><b>'+(i+1)+'.</b><span style="flex:1">'+p[0]+'</span><b>'+fmt(p[1])+'</b></div>').join('');
 }
+let _reclassificado=false;
 function renderizar(){
+  if(!_reclassificado){_reclassificado=true;let mudou=false;dados.lancamentos.forEach(l=>{if(l.categoria==='Outros'){const c=categorizar(l.descricao,l.tipo);if(c!=='Outros'){l.categoria=c;mudou=true;}}});if(mudou)salvar();}
   // selects de categoria
   const opcoes = dados.categorias.map(c => '<option>'+c+'</option>').join('');
   const sel = document.getElementById('categoria'); const catSel = sel.value;
@@ -676,6 +679,9 @@ function categorizar(desc,tipo){
     [/restaurante|lanchonete|pizza|ifood|delivery|cinema|lazer/,'Lazer'],
     [/salário|salario|proventos|pagamento de salário/,'Salário'],
     [/iof|tarifa|juros|anuidade|seguro/,'Tarifas e juros'],
+    [/equatorial|boleto|água|agua|energia/,'Moradia e contas'],
+    [/pix - enviado|transferência|transferencia/,'Transferências'],
+    [/rende fácil|rende facil|aplicação|aplicacao|resgate/,'Aplicações'], 
   ];
   for(const [re,nome] of regras){ if(re.test(d)){ if(!dados.categorias.includes(nome))dados.categorias.push(nome); return nome; } }
   return tipo==='receita'?'Outros':'Outros';
