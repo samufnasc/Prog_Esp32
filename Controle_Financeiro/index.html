@@ -19,6 +19,16 @@
     --sombra:0 8px 24px rgba(0,0,0,.45);
   }
   *{box-sizing:border-box}
+  /* Fundo fixo estilo Mensageiros da Fé: imagem parada, conteúdo rola por cima */
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(249,115,22,.55), transparent 60%),
+      radial-gradient(800px 520px at -10% 15%, rgba(26,75,159,.65), transparent 60%),
+      radial-gradient(700px 500px at 50% 115%, rgba(239,94,49,.35), transparent 60%),
+      linear-gradient(160deg,#0E2D63 0%,#123a7d 45%,#7c2d12 130%)}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247,251,.82)}
+  html[data-tema="escuro"] body::after{background:rgba(2,6,23,.78)}
+  .cartao,.kpi{background:color-mix(in srgb, var(--cartao) 94%, transparent);backdrop-filter:blur(6px)}
   body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fundo);color:var(--texto);margin:0;transition:background .25s,color .25s}
   header{background:linear-gradient(120deg,var(--azul),var(--azul2) 60%,var(--laranja) 130%);color:#fff;padding:18px 20px}
   .topo{max-width:1180px;margin:auto;padding-left:64px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
